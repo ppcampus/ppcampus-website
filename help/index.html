@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tell PP Campus about a problem</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/logo-mark.png">
+<style>
+/* For when the PP CAMPUS app does not open. Plain English, works on any phone, no sign-in. */
+:root{color-scheme:light dark;--bg:#f5f4fc;--card:#ffffff;--ink:#0b0b12;--muted:#4f4f63;--line:#d9d6ec;--brand:#0A0165;--on:#fff;--ok:#16703f;--okbg:#e5f5ec;--bad:#a71f15;--wa:#075E54}
+@media (prefers-color-scheme:dark){:root{--bg:#070b1a;--card:#121a33;--ink:#eef1f8;--muted:#a3adc4;--line:#2a3456;--brand:#3d6fe0;--on:#fff;--ok:#6fd39b;--okbg:#123522;--bad:#ff8a80;--wa:#1f9d6b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:520px;margin:0 auto;padding:28px 16px 40px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:26px;line-height:1.2;margin:0}
+p{margin:0;color:var(--muted)}
+label{font-weight:700;font-size:15px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+textarea{min-height:110px;resize:vertical}
+.kinds{display:flex;flex-direction:column;gap:8px}
+.kinds label{display:flex;align-items:center;gap:12px;min-height:54px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:700;cursor:pointer}
+.kinds input{width:22px;height:22px;flex:none;accent-color:var(--brand)}
+button,.wa{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--brand);color:var(--on);font:800 18px inherit;font-family:inherit;cursor:pointer;text-decoration:none}
+.wa{background:var(--wa);color:#fff;font-size:17px}
+.err{color:var(--bad);font-weight:700}
+.done{background:var(--okbg);color:var(--ok);border-radius:14px;padding:16px;font-size:17px}
+[hidden]{display:none!important}
+.or{text-align:center;color:var(--muted)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.logo img{width:40px;height:40px;border-radius:10px}
+</style>
+</head>
+<body>
+<main>
+  <div class="logo"><img src="/logo-mark.png" alt="">PP CAMPUS</div>
+  <h1>Tell PP Campus about a problem</h1>
+  <p>Use this when the PP CAMPUS app does not open, or you cannot log in. It works on any phone.</p>
+  <form id="f" novalidate>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div><label for="ph">Your mobile number</label><p style="font-size:14px">So PP Campus can call you back.</p></div>
+      <input id="ph" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="10-digit mobile number">
+      <label>What went wrong?</label>
+      <div class="kinds" id="kinds">
+        <label><input type="radio" name="k" value="login" checked>I can't log in</label>
+        <label><input type="radio" name="k" value="broken">The app does not open</label>
+        <label><input type="radio" name="k" value="pay">Fees or payment</label>
+        <label><input type="radio" name="k" value="wrong">Wrong information is shown</label>
+        <label><input type="radio" name="k" value="idea">I have a suggestion</label>
+      </div>
+      <label for="t">What happened? (you can leave it empty)</label>
+      <textarea id="t" maxlength="600" placeholder="For example: the code did not come on WhatsApp"></textarea>
+      <div class="err" id="e" hidden></div>
+      <button type="submit" id="s">Send</button>
+    </div>
+  </form>
+  <div class="done" id="ok" hidden></div>
+  <p class="or">or</p>
+  <a class="wa" id="wa" href="https://wa.me/918562013975?text=Hello%20PP%20Campus%2C%20I%20have%20a%20problem%20with%20the%20app.">Send on WhatsApp</a>
+  <p style="text-align:center;font-size:14px">Or call the office on <a href="tel:+918562013974" style="color:inherit;font-weight:700">85620 13974</a></p>
+</main>
+<script>
+const $=(i)=>document.getElementById(i);
+const phoneKind=()=>/iPhone|iPad/.test(navigator.userAgent)?'iPhone':/Android/.test(navigator.userAgent)?'Android phone':'Computer';
+$('f').addEventListener('submit',async(ev)=>{
+  ev.preventDefault();$('e').hidden=true;
+  const phone=$('ph').value.replace(/\D/g,'').slice(-10),kind=(document.querySelector('input[name=k]:checked')||{}).value||'broken';
+  if(phone.length!==10){$('e').textContent='Please type your 10-digit mobile number.';$('e').hidden=false;return}
+  $('s').disabled=true;$('s').textContent='Sending…';
+  try{
+    const said=(kind==='broken'?'The app does not open. ':'')+$('t').value.trim();
+    const r=await fetch('https://app.ppcampus.in/app/problem',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind,said,phone,from:'help',ctx:{screen:'ppcampus.in/help',phone:phoneKind(),net:'Working',ver:'help page'}})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){throw new Error(j.error||'')}
+    $('f').hidden=true;$('ok').hidden=false;
+    $('ok').innerHTML='<b>Sent to PP Campus.</b><br>Your number is <b>'+j.ref+'</b>.<br>PP Campus will call you on '+phone.slice(0,5)+' '+phone.slice(5)+'.';
+    $('wa').href='https://wa.me/918562013975?text='+encodeURIComponent('Hello PP Campus, about my problem '+j.ref+'.');
+  }catch(x){$('e').textContent=x.message||'It was not sent. Please check the internet and try again, or send it on WhatsApp.';$('e').hidden=false;$('s').disabled=false;$('s').textContent='Send'}
+});
+</script>
+</body>
+</html>
