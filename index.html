@@ -341,7 +341,7 @@ footer nav a:hover{color:#fff}
         <div><div class="eyebrow">Courses</div><h2 style="margin:0">What we teach</h2></div>
         <a href="#app" data-app class="btn btn-ghost-d">View all courses <svg><use href="#i-right"/></svg></a>
       </div>
-      <div class="grid2">
+      <div class="grid2" id="courseGrid">
         <div class="dcard course"><svg class="cic"><use href="#i-book"/></svg><div><span class="tag">Class 11 · Class 12</span><h3>Accountancy</h3><p>RBSE and CBSE. From journal entries and ledgers to partnership, company accounts and financial statement analysis, built step by step with plenty of practice.</p></div></div>
         <div class="dcard course"><svg class="cic"><use href="#i-chart"/></svg><div><span class="tag">Class 11 · Class 12</span><h3>Business Studies</h3><p>RBSE and CBSE. Concept-wise teaching with board-style answer writing, so students know exactly how to score in descriptive questions.</p></div></div>
       </div>
@@ -520,6 +520,20 @@ document.getElementById('leadForm').addEventListener('submit',function(e){
   var msg='Hello PP Campus, I want to book the 2 free offline pre-boards and get the question bank.\nName: '+n+'\nPhone: '+p+'\nClass: '+c+'\nBoard: '+b;
   window.open('https://wa.me/918562013974?text='+encodeURIComponent(msg),'_blank');
 });
+</script>
+<script>
+/* What we teach: the subjects, classes and boards come from the PP Campus office (the same list the office software uses).
+   If the list cannot be read, the cards written above stay as they are. */
+(function(){var g=document.getElementById('courseGrid');if(!g||!window.fetch)return;
+ var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+ var ICON={'Accountancy':'i-book','Business Studies':'i-chart'};
+ var and=function(L){return L.length<2?(L[0]||''):L.slice(0,-1).join(', ')+' and '+L[L.length-1];};
+ fetch('https://app.ppcampus.in/public/courses').then(function(r){return r.ok?r.json():null;}).then(function(d){
+  var L=((d&&d.courses)||[]).filter(function(c){return c&&c.web&&c.subject&&(c.classes||[]).length;});if(!L.length)return;
+  g.innerHTML=L.map(function(c){var cl=c.classes.slice().sort(function(a,b){return (+a||99)-(+b||99);}).map(function(x){return /^\d+$/.test(x)?'Class '+x:x;}).join(' · ');
+   var br=(c.boards||[]).slice().reverse();
+   return '<div class="dcard course"><svg class="cic"><use href="#'+(ICON[c.subject]||'i-cap')+'"/></svg><div><span class="tag">'+esc(cl)+'</span><h3>'+esc(c.subject)+'</h3><p>'+(br.length?esc(and(br))+'. ':'')+esc(c.about||'')+'</p></div></div>';}).join('');
+ }).catch(function(){});})();
 </script>
 </body>
 </html>
