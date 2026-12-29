@@ -518,17 +518,22 @@ document.getElementById('leadForm').addEventListener('submit',function(e){
       c=document.getElementById('cls').value,
       b=document.getElementById('board').value;
   var msg='Hello PP Campus, I want to book the 2 free offline pre-boards and get the question bank.\nName: '+n+'\nPhone: '+p+'\nClass: '+c+'\nBoard: '+b;
-  window.open('https://wa.me/918562013974?text='+encodeURIComponent(msg),'_blank');
+  window.open('https://wa.me/91'+(window.PPTEL||'8562013974')+'?text='+encodeURIComponent(msg),'_blank');
 });
 </script>
 <script>
 /* What we teach: the subjects, classes and boards come from the PP Campus office (the same list the office software uses).
    If the list cannot be read, the cards written above stay as they are. */
-(function(){var g=document.getElementById('courseGrid');if(!g||!window.fetch)return;
+/* 29 Dec 2026: the office phone number too comes from the office software (Settings › Institute); the written one stays if it cannot be read */
+(function(){var g=document.getElementById('courseGrid');if(!window.fetch)return;
  var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
  var ICON={'Accountancy':'i-book','Business Studies':'i-chart'};
  var and=function(L){return L.length<2?(L[0]||''):L.slice(0,-1).join(', ')+' and '+L[L.length-1];};
  fetch('https://app.ppcampus.in/public/courses').then(function(r){return r.ok?r.json():null;}).then(function(d){
+  var n=String(((d&&d.inst)||{}).phone||'').replace(/\D/g,'').slice(-10);if(n.length===10&&n!=='8562013974'){window.PPTEL=n;var A='85620 13974',B=n.slice(0,5)+' '+n.slice(5);
+   document.querySelectorAll('a[href*="8562013974"]').forEach(function(a){a.setAttribute('href',a.getAttribute('href').replace(/8562013974/g,n));});
+   var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),x;while(x=w.nextNode())if(x.nodeValue.indexOf(A)>=0)x.nodeValue=x.nodeValue.split(A).join(B);}
+  if(!g)return;
   var L=((d&&d.courses)||[]).filter(function(c){return c&&c.web&&c.subject&&(c.classes||[]).length;});if(!L.length)return;
   g.innerHTML=L.map(function(c){var cl=c.classes.slice().sort(function(a,b){return (+a||99)-(+b||99);}).map(function(x){return /^\d+$/.test(x)?'Class '+x:x;}).join(' · ');
    var br=(c.boards||[]).slice().reverse();

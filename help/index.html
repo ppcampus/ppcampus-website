@@ -78,5 +78,10 @@ $('f').addEventListener('submit',async(ev)=>{
   }catch(x){$('e').textContent=x.message||'It was not sent. Please check the internet and try again, or send it on WhatsApp.';$('e').hidden=false;$('s').disabled=false;$('s').textContent='Send'}
 });
 </script>
+<script>/* the office phone number comes from the office software (Settings › Institute) */
+if(window.fetch)fetch('https://app.ppcampus.in/public/courses').then(function(r){return r.ok?r.json():null;}).then(function(d){var n=String(((d&&d.inst)||{}).phone||'').replace(/\D/g,'').slice(-10);if(n.length===10&&n!=='8562013974'){window.PPTEL=n;var A='85620 13974',B=n.slice(0,5)+' '+n.slice(5);
+   document.querySelectorAll('a[href*="8562013974"]').forEach(function(a){a.setAttribute('href',a.getAttribute('href').replace(/8562013974/g,n));});
+   var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),x;while(x=w.nextNode())if(x.nodeValue.indexOf(A)>=0)x.nodeValue=x.nodeValue.split(A).join(B);}
+}).catch(function(){});</script>
 </body>
 </html>
